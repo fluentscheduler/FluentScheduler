@@ -1,13 +1,13 @@
+namespace FluentScheduler;
+
 using System;
 using System.Diagnostics.CodeAnalysis;
-
-namespace FluentScheduler;
 
 // helper methods for performing simple validations and that should throw an exception
 internal static class ThrowHelper
 {
     // throws if the given collection is empty
-    internal static void ThrowIfEmpty(TimeSpan[] values, string paramName)
+    internal static void ThrowIfEmpty(Array values, string paramName)
     {
         ThrowIfNull(values, paramName);
 
@@ -79,6 +79,14 @@ internal static class ThrowHelper
     {
         if (string.IsNullOrWhiteSpace(value))
             throw new ArgumentException("The value cannot be an empty or whitespace string.", paramName);
+    }
+
+    // equivalent of ArgumentException.ThrowIfNullOrWhiteSpace(value) which is not available for .NET 4.8
+    internal static void ThrowIfNullOrWhiteSpace(string[] values, string paramName)
+    {
+        ThrowIfNull(values, paramName);
+
+        Array.ForEach(values, v => ThrowIfNullOrWhiteSpace(v, paramName));
     }
 
     // throws if the given value is not present in the given enum T

@@ -1,6 +1,3 @@
-using System.Collections.Generic;
-using System.Linq;
-
 namespace FluentScheduler;
 
 using System;
@@ -97,36 +94,28 @@ public class Schedule
     /// Creates a new schedule for the given job.
     /// </summary>
     /// <param name="job">Job to be scheduled</param>
-    /// <param name="cronExpressions">The cron schedules.</param>
-    public Schedule(Action job, IEnumerable<string> cronExpressions)
+    /// <param name="cronExpressions">The scheduling as a cron expressions</param>
+    public Schedule(Action job, params string[] cronExpressions)
     {
-        var expressions = cronExpressions.ToList();
+        ThrowHelper.ThrowIfNull(job, nameof(job));
+        ThrowHelper.ThrowIfEmpty(cronExpressions, nameof(cronExpressions));
+        ThrowHelper.ThrowIfNullOrWhiteSpace(cronExpressions, nameof(cronExpressions));
 
-        foreach (var expression in expressions)
-        {
-            ThrowHelper.ThrowIfNull(job, nameof(job));
-            ThrowHelper.ThrowIfNullOrWhiteSpace(expression, nameof(cronExpressions));
-        }
-
-        Internal = new InternalSchedule(_ => MakeAsync(job), new CronTimeCalculator(expressions));
+        Internal = new InternalSchedule(_ => MakeAsync(job), new CronTimeCalculator(cronExpressions));
     }
 
     /// <summary>
     /// Creates a new schedule for the given job.
     /// </summary>
     /// <param name="job">Job to be scheduled</param>
-    /// <param name="cronExpressions">The cron schedules.</param>
-    public Schedule(Func<Task> job, IEnumerable<string> cronExpressions)
+    /// <param name="cronExpressions">The scheduling as a cron expressions</param>
+    public Schedule(Func<Task> job, params string[] cronExpressions)
     {
-        var expressions = cronExpressions.ToList();
+        ThrowHelper.ThrowIfNull(job, nameof(job));
+        ThrowHelper.ThrowIfEmpty(cronExpressions, nameof(cronExpressions));
+        ThrowHelper.ThrowIfNullOrWhiteSpace(cronExpressions, nameof(cronExpressions));
 
-        foreach (var expression in expressions)
-        {
-            ThrowHelper.ThrowIfNull(job, nameof(job));
-            ThrowHelper.ThrowIfNullOrWhiteSpace(expression, nameof(cronExpressions));
-        }
-
-        Internal = new InternalSchedule(_ => job(), new CronTimeCalculator(expressions));
+        Internal = new InternalSchedule(_ => job(), new CronTimeCalculator(cronExpressions));
     }
 
     private static Task MakeAsync(Action action)
